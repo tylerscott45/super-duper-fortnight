@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belthron — Investigations, Cybersecurity &amp; Digital Forensics</title>
+<meta name="description" content="Belthron provides investigations, cybersecurity, threat management, threat hunting, and digital forensics for organizations and individuals who cannot afford to be wrong.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15171B;
+    --ink-2:#1D2025;
+    --paper:#EDE9DE;
+    --paper-dim:#C9C4B4;
+    --white:#F4F1E8;
+    --red:#A32B22;
+    --red-dim:#7A2019;
+    --steel:#55616C;
+    --steel-dim:#7C8791;
+    --line: rgba(244,241,232,0.14);
+    --line-dark: rgba(21,23,27,0.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--white);
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Barlow Semi Condensed',sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+    font-weight:600;
+  }
+  .mono{
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:0.03em;
+  }
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 32px;}
+  @media(max-width:640px){.wrap{padding:0 20px;}}
+
+  /* ---------- Classification strip ---------- */
+  .strip{
+    background:var(--ink-2);
+    border-bottom:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--steel-dim);
+    padding:8px 0;
+    text-transform:uppercase;
+  }
+  .strip .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+
+  /* ---------- Nav ---------- */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    background:rgba(21,23,27,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0;}
+  .brand{
+    font-family:'Barlow Semi Condensed',sans-serif;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    display:flex;align-items:center;gap:10px;
+  }
+  .brand .mark{
+    width:10px;height:10px;background:var(--red);
+    display:inline-block;
+  }
+  .navlinks{display:flex;gap:2px;}
+  .navlinks a{
+    font-size:13px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color:var(--steel-dim);
+    padding:10px 16px;
+    border:1px solid transparent;
+    border-bottom:none;
+    transition:color .15s ease, background .15s ease;
+  }
+  .navlinks a:hover{color:var(--white);background:var(--ink-2);}
+  .navlinks .cta{
+    color:var(--white);
+    border:1px solid var(--line);
+    margin-left:8px;
+  }
+  .navlinks .cta:hover{background:var(--red);border-color:var(--red);}
+  .navtoggle{display:none;background:none;border:1px solid var(--line);color:var(--white);padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  @media(max-width:820px){
+    .navlinks{display:none;}
+    .navtoggle{display:inline-block;}
+    .navlinks.open{
+      display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;
+      background:var(--ink-2);border-bottom:1px solid var(--line);padding:8px 0;
+    }
+    .navlinks.open a{padding:14px 24px;border-bottom:1px solid var(--line);}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:96px 0 88px;
+    border-bottom:1px solid var(--line);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--red);
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    display:flex;align-items:center;gap:10px;margin-bottom:28px;
+  }
+  .hero .tag::before{content:"";width:22px;height:1px;background:var(--red);}
+  .hero h1{
+    font-size:clamp(48px,8vw,92px);
+    line-height:0.95;
+    max-width:900px;
+    margin-bottom:28px;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--paper-dim);
+  }
+  .hero p.lede{
+    font-size:19px;
+    color:var(--steel-dim);
+    max-width:560px;
+    margin-bottom:40px;
+  }
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:15px 26px;
+    font-size:13px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    font-family:'IBM Plex Mono',monospace;
+    border:1px solid var(--white);
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .btn-primary{background:var(--white);color:var(--ink);}
+  .btn-primary:hover{background:var(--red);border-color:var(--red);color:var(--white);}
+  .btn-ghost{color:var(--white);border-color:var(--line);}
+  .btn-ghost:hover{border-color:var(--white);}
+
+  .redact-field{
+    margin-top:64px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--line);
+    border-left:1px solid var(--line);
+  }
+  .redact-field div{
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:20px 22px;
+  }
+  .redact-field .k{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--steel-dim);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-bottom:8px;
+  }
+  .redact-field .v{font-size:15px;color:var(--paper);}
+  @media(max-width:760px){.redact-field{grid-template-columns:repeat(2,1fr);}}
+
+  /* ---------- Section shell ---------- */
+  section{padding:88px 0;border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;color:var(--red);
+    text-transform:uppercase;letter-spacing:0.14em;
+    margin-bottom:16px;
+  }
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:56px;flex-wrap:wrap;}
+  .sec-head h2{font-size:clamp(30px,4vw,44px);max-width:640px;}
+  .sec-head p{color:var(--steel-dim);max-width:400px;font-size:15px;}
+
+  /* ---------- Services (case file) ---------- */
+  .file{
+    border-top:1px solid var(--line);
+  }
+  .file-row{
+    border-bottom:1px solid var(--line);
+    padding:32px 0;
+    display:grid;
+    grid-template-columns:120px 1fr 1fr;
+    gap:32px;
+    align-items:start;
+    cursor:default;
+    transition:background .18s ease;
+  }
+  .file-row:hover{background:var(--ink-2);}
+  .file-row .num{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--red);
+    font-size:13px;
+    letter-spacing:0.06em;
+    padding-top:4px;
+  }
+  .file-row h3{font-size:24px;letter-spacing:0.01em;margin-bottom:10px;}
+  .file-row p{color:var(--steel-dim);font-size:15px;max-width:480px;}
+  .file-row .tags{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px;}
+  .file-row .tags span{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--paper-dim);
+    border:1px solid var(--line);
+    padding:5px 10px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+  @media(max-width:760px){
+    .file-row{grid-template-columns:1fr;gap:14px;}
+  }
+
+  /* ---------- Process ---------- */
+  .process{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .step{background:var(--ink);padding:36px 28px;}
+  .step .stepnum{font-family:'IBM Plex Mono',monospace;color:var(--red);font-size:13px;margin-bottom:22px;}
+  .step h3{font-size:19px;margin-bottom:12px;letter-spacing:0.01em;}
+  .step p{color:var(--steel-dim);font-size:14px;}
+  @media(max-width:900px){.process{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.process{grid-template-columns:1fr;}}
+
+  /* ---------- About / light section ---------- */
+  .about{
+    background:var(--paper);
+    color:var(--ink);
+    border-bottom:1px solid var(--paper-dim);
+  }
+  .about .eyebrow{color:var(--red-dim);}
+  .about h2{color:var(--ink);}
+  .about-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:64px;align-items:start;}
+  .about p.lede{font-size:20px;line-height:1.55;max-width:520px;margin-bottom:28px;}
+  .about p.body{color:#3E3A2F;font-size:15px;max-width:520px;margin-bottom:20px;}
+  .principles{border-top:1px solid var(--ink);}
+  .principle{border-bottom:1px solid var(--paper-dim);padding:22px 0;display:flex;justify-content:space-between;gap:20px;}
+  .principle .p-label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--red-dim);text-transform:uppercase;letter-spacing:0.06em;min-width:140px;}
+  .principle .p-text{font-size:14px;color:#3E3A2F;}
+  @media(max-width:820px){.about-grid{grid-template-columns:1fr;gap:40px;}}
+
+  /* ---------- Sectors ---------- */
+  .sectors{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .sector{background:var(--ink);padding:30px 26px;}
+  .sector .mono{font-size:11px;color:var(--steel-dim);text-transform:uppercase;letter-spacing:0.08em;}
+  .sector h3{font-size:18px;margin:12px 0 10px;}
+  .sector p{font-size:14px;color:var(--steel-dim);}
+  @media(max-width:820px){.sectors{grid-template-columns:1fr 1fr;}}
+  @media(max-width:520px){.sectors{grid-template-columns:1fr;}}
+
+  /* ---------- Contact ---------- */
+  .contact{border-bottom:none;}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;}
+  .contact-info h2{font-size:clamp(30px,4vw,44px);margin-bottom:22px;}
+  .contact-info p{color:var(--steel-dim);font-size:16px;max-width:420px;margin-bottom:32px;}
+  .contact-detail{border-top:1px solid var(--line);padding:18px 0;display:flex;justify-content:space-between;font-size:14px;}
+  .contact-detail .k{font-family:'IBM Plex Mono',monospace;color:var(--steel-dim);text-transform:uppercase;letter-spacing:0.06em;font-size:12px;}
+  .contact-detail .v{color:var(--paper);}
+  .contact-detail:last-child{border-bottom:1px solid var(--line);}
+
+  form.intake{display:flex;flex-direction:column;gap:0;}
+  .field{border-bottom:1px solid var(--line);padding:18px 0;}
+  .field label{
+    display:block;font-family:'IBM Plex Mono',monospace;
+    font-size:11px;text-transform:uppercase;letter-spacing:0.08em;
+    color:var(--steel-dim);margin-bottom:10px;
+  }
+  .field input,.field select,.field textarea{
+    width:100%;background:transparent;border:none;color:var(--white);
+    font-family:'Inter',sans-serif;font-size:16px;padding:4px 0;
+    outline:none;
+  }
+  .field textarea{resize:vertical;min-height:70px;}
+  .field input::placeholder,.field textarea::placeholder{color:var(--steel-dim);opacity:0.6;}
+  .field select{appearance:none;-webkit-appearance:none;color:var(--white);cursor:pointer;}
+  .field select option{background:var(--ink);color:var(--white);}
+  form.intake .btn{margin-top:28px;align-self:flex-start;}
+  .confidential-note{
+    margin-top:24px;font-size:12px;color:var(--steel-dim);
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .confidential-note .mark{width:6px;height:6px;background:var(--red);margin-top:6px;flex-shrink:0;}
+  @media(max-width:820px){.contact-grid{grid-template-columns:1fr;gap:40px;}}
+
+  /* ---------- Footer ---------- */
+  footer{padding:40px 0;}
+  .footer-grid{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+  footer .mono{font-size:12px;color:var(--steel-dim);}
+  footer .brand{font-size:16px;}
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap">
+    <span>FILE CLASS: RESTRICTED &mdash; INTAKE ONLY</span>
+    <span>BELTHRON GROUP // EST. OPERATIONAL</span>
+  </div>
+</div>
+
+<header class="site">
+  <div class="wrap">
+    <nav>
+      <a href="#top" class="brand"><span class="mark" aria-hidden="true"></span>Belthron</a>
+      <div class="navlinks" id="navlinks">
+        <a href="#services">Services</a>
+        <a href="#process">Process</a>
+        <a href="#about">About</a>
+        <a href="#sectors">Sectors</a>
+        <a href="#contact" class="cta">Open a case</a>
+      </div>
+      <button class="navtoggle" id="navtoggle" aria-expanded="false" aria-controls="navlinks">MENU</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" style="border-bottom:1px solid var(--line);padding-top:96px;">
+    <div class="wrap">
+      <div class="tag">Case intake open &mdash; response within 24 hours</div>
+      <h1>Find out<br>what's really<br><em>happening.</em></h1>
+      <p class="lede">Belthron investigates, defends, and documents. Corporate investigations, cybersecurity, threat management, threat hunting, and digital forensics &mdash; handled with the discretion the matter requires.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">Open a case &rarr;</a>
+        <a href="#services" class="btn btn-ghost">View capabilities</a>
+      </div>
+
+      <div class="redact-field">
+        <div><div class="k">Engagements</div><div class="v">Corporate &amp; private</div></div>
+        <div><div class="k">Disciplines</div><div class="v">7 core practices</div></div>
+        <div><div class="k">Contact window</div><div class="v">24 / 7 intake</div></div>
+        <div><div class="k">Confidentiality</div><div class="v">Standard on all work</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Capabilities</div>
+          <h2>Seven disciplines. One case team.</h2>
+        </div>
+        <p>Each matter gets a dedicated lead who stays with it from intake to closure &mdash; not handed between departments.</p>
+      </div>
+
+      <div class="file">
+        <div class="file-row">
+          <div class="num">CASE&nbsp;01</div>
+          <div>
+            <h3>Investigations</h3>
+            <p>Corporate due diligence, fraud and misconduct inquiries, background and asset investigations, and litigation support &mdash; built on verified fact, not inference.</p>
+          </div>
+          <div class="tags">
+            <span>Due diligence</span><span>Fraud</span><span>Background checks</span><span>Litigation support</span>
+          </div>
+        </div>
+
+        <div class="file-row">
+          <div class="num">CASE&nbsp;02</div>
+          <div>
+            <h3>Cybersecurity</h3>
+            <p>Security assessments, penetration testing, and defensive architecture for organizations that need to know where they're exposed before someone else finds it.</p>
+          </div>
+          <div class="tags">
+            <span>Risk assessment</span><span>Pen testing</span><span>Incident response</span><span>Hardening</span>
+          </div>
+        </div>
+
+        <div class="file-row">
+          <div class="num">CASE&nbsp;03</div>
+          <div>
+            <h3>Threat management</h3>
+            <p>Ongoing monitoring and response for cyber, personal, and executive threats &mdash; identifying risk before it becomes an incident and managing it when it does.</p>
+          </div>
+          <div class="tags">
+            <span>Executive protection</span><span>Cyber threats</span><span>Personal risk</span><span>Monitoring</span>
+          </div>
+        </div>
+
+        <div class="file-row">
+          <div class="num">CASE&nbsp;04</div>
+          <div>
+            <h3>Threat hunting</h3>
+            <p>Proactive searches through networks and systems for adversaries that evaded existing defenses &mdash; assuming compromise until proven otherwise.</p>
+          </div>
+          <div class="tags">
+            <span>Network hunting</span><span>Endpoint analysis</span><span>Adversary tracking</span>
+          </div>
+        </div>
+
+        <div class="file-row">
+          <div class="num">CASE&nbsp;05</div>
+          <div>
+            <h3>Digital forensics</h3>
+            <p>Evidence recovery and analysis from devices, networks, and cloud systems &mdash; documented to a standard that holds up in court or in the boardroom.</p>
+          </div>
+          <div class="tags">
+            <span>Evidence recovery</span><span>Chain of custody</span><span>Incident analysis</span><span>Expert reporting</span>
+          </div>
+        </div>
+
+        <div class="file-row">
+          <div class="num">CASE&nbsp;06</div>
+          <div>
+            <h3>Personal security</h3>
+            <p>Risk assessments, protective planning, and close protection for individuals and families facing elevated personal risk &mdash; at home, while traveling, or during a specific event.</p>
+          </div>
+          <div class="tags">
+            <span>Risk assessment</span><span>Close protection</span><span>Travel security</span><span>Residential security</span>
+          </div>
+        </div>
+
+        <div class="file-row">
+          <div class="num">CASE&nbsp;07</div>
+          <div>
+            <h3>Surveillance</h3>
+            <p>Physical and technical surveillance conducted lawfully and documented in detail &mdash; for infidelity and custody matters, corporate misconduct, or verifying a claim.</p>
+          </div>
+          <div class="tags">
+            <span>Physical surveillance</span><span>Technical surveillance</span><span>Countersurveillance</span><span>Documentation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">How a case runs</div>
+          <h2>Every engagement follows the same sequence.</h2>
+        </div>
+        <p>Structure protects the work. It's how findings stay defensible from the first call to the final report.</p>
+      </div>
+
+      <div class="process">
+        <div class="step">
+          <div class="stepnum">01 / INTAKE</div>
+          <h3>Confidential scoping</h3>
+          <p>We take the details, define the objective, and agree on scope before any work begins. Nothing proceeds without your sign-off.</p>
+        </div>
+        <div class="step">
+          <div class="stepnum">02 / INVESTIGATION</div>
+          <h3>Evidence &amp; analysis</h3>
+          <p>Technical analysis, record review, and field work as the matter requires &mdash; conducted lawfully and documented as it happens.</p>
+        </div>
+        <div class="step">
+          <div class="stepnum">03 / VERIFICATION</div>
+          <h3>Findings correlated</h3>
+          <p>Every finding is cross-checked against independent sources before it's written down. We report what we can prove.</p>
+        </div>
+        <div class="step">
+          <div class="stepnum">04 / RESOLUTION</div>
+          <h3>Report &amp; options</h3>
+          <p>A clear written report and a direct conversation about what it means &mdash; including remediation, legal, or next-step options.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="wrap about-grid">
+      <div>
+        <div class="eyebrow">About Belthron</div>
+        <h2 style="font-size:clamp(28px,3.6vw,40px);margin-bottom:24px;">Discretion isn't a policy here. It's the product.</h2>
+        <p class="lede">Belthron was built for matters that can't be handled with a generic security vendor or a search engine.</p>
+        <p class="body">We work with organizations and individuals who need certainty &mdash; about a threat, a person, an intrusion, or an incident &mdash; and who need it documented well enough to act on. That means investigators and analysts who move between the technical and the human sides of a case without losing the thread.</p>
+        <p class="body">Every engagement is scoped in writing, staffed by people who've done this work before, and closed with a report you could hand to counsel, a board, or a court.</p>
+      </div>
+      <div class="principles">
+        <div class="principle"><div class="p-label">Confidentiality</div><div class="p-text">Every engagement is covered by a signed confidentiality agreement before intake is complete.</div></div>
+        <div class="principle"><div class="p-label">Independence</div><div class="p-text">We report findings as they are, not as a client hopes they'll be.</div></div>
+        <div class="principle"><div class="p-label">Evidentiary standard</div><div class="p-text">Work is documented to hold up under cross-examination, not just internal review.</div></div>
+        <div class="principle"><div class="p-label">Direct access</div><div class="p-text">You work with the analyst on your case, not a rotating account manager.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sectors">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Who we work with</div>
+          <h2>Built for matters, not markets.</h2>
+        </div>
+      </div>
+      <div class="sectors">
+        <div class="sector"><span class="mono">01</span><h3>Legal &amp; counsel</h3><p>Evidence, forensics, and background work in support of litigation and internal investigations.</p></div>
+        <div class="sector"><span class="mono">02</span><h3>Corporations</h3><p>Cybersecurity, threat hunting, and executive threat management for organizations under active risk.</p></div>
+        <div class="sector"><span class="mono">03</span><h3>Private individuals</h3><p>Personal threat assessment and investigation, handled with the same rigor as corporate work.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap contact-grid">
+      <div class="contact-info">
+        <div class="eyebrow">Open a case</div>
+        <h2>Tell us what you're facing.</h2>
+        <p>Every inquiry is reviewed by an analyst, not routed through a queue. We'll follow up to scope the matter and explain how we'd approach it &mdash; no obligation to proceed.</p>
+
+        <div class="contact-detail"><div class="k">Intake</div><div class="v">intake@belthron.com</div></div>
+        <div class="contact-detail"><div class="k">Site</div><div class="v">belthron.com</div></div>
+        <div class="contact-detail"><div class="k">Response time</div><div class="v">Within 24 hours</div></div>
+      </div>
+
+      <form class="intake" id="intakeForm">
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" placeholder="Full name" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="you@company.com" required>
+        </div>
+        <div class="field">
+          <label for="matter">Matter type</label>
+          <select id="matter" name="matter" required>
+            <option value="" disabled selected>Select a matter type</option>
+            <option>Investigations</option>
+            <option>Cybersecurity</option>
+            <option>Threat management</option>
+            <option>Threat hunting</option>
+            <option>Digital forensics</option>
+            <option>Personal security</option>
+            <option>Surveillance</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="details">Brief summary</label>
+          <textarea id="details" name="details" placeholder="What's the situation? Keep it general — details come once confidentiality is in place." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit intake &rarr;</button>
+        <div class="confidential-note"><span class="mark" aria-hidden="true"></span><span>Submitting this form does not create a client relationship. Details you share are treated as confidential from receipt.</span></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <a href="#top" class="brand"><span class="mark" aria-hidden="true"></span>Belthron</a>
+    <span class="mono">&copy; <span id="year"></span> Belthron Group. All engagements confidential.</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const navtoggle = document.getElementById('navtoggle');
+  const navlinks = document.getElementById('navlinks');
+  navtoggle.addEventListener('click', () => {
+    const open = navlinks.classList.toggle('open');
+    navtoggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  navlinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navlinks.classList.remove('open');
+    navtoggle.setAttribute('aria-expanded', 'false');
+  }));
+
+  const form = document.getElementById('intakeForm');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button[type="submit"]');
+    btn.textContent = 'Received — we\'ll be in touch';
+    btn.style.background = 'var(--white)';
+    btn.disabled = true;
+    form.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
+  });
+</script>
+
+</body>
+</html>
